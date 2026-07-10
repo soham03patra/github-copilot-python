@@ -38,3 +38,14 @@ def test_generate_puzzle_returns_puzzle_and_solution():
     assert all(len(row) == sudoku_logic.SIZE for row in puzzle)
     assert all(len(row) == sudoku_logic.SIZE for row in solution)
     assert puzzle != solution
+
+
+# Copilot initially suggested removing cells without restoring them when
+# multiple solutions were detected. I rejected that suggestion because it
+# could generate Sudoku puzzles with more than one valid solution.
+#
+# Instead, I restored the removed value whenever uniqueness was lost,
+# ensuring every generated puzzle has exactly one valid solution.
+def test_generate_puzzle_produces_unique_solution():
+    puzzle, _ = sudoku_logic.generate_puzzle(35)
+    assert sudoku_logic.has_unique_solution(puzzle) is True
