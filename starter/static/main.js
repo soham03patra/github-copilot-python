@@ -106,12 +106,16 @@ function renderLeaderboard() {
   });
 }
 
+function getCellBaseClass(input) {
+  return input.classList.contains('block-shaded') ? 'sudoku-cell block-shaded' : 'sudoku-cell';
+}
+
 async function validateCellInput(event) {
   const input = event.target;
   const value = input.value;
 
   if (value === '') {
-    input.className = 'sudoku-cell';
+    input.className = getCellBaseClass(input);
     return;
   }
 
@@ -124,22 +128,26 @@ async function validateCellInput(event) {
   });
   const data = await res.json();
 
-  input.className = data.correct ? 'sudoku-cell' : 'sudoku-cell incorrect';
+  input.className = data.correct ? getCellBaseClass(input) : `${getCellBaseClass(input)} incorrect`;
 }
 
 function createBoardElement() {
   const boardDiv = document.getElementById('sudoku-board');
   boardDiv.innerHTML = '';
   for (let i = 0; i < SIZE; i++) {
-    const rowDiv = document.createElement('div');
-    rowDiv.className = 'sudoku-row';
     for (let j = 0; j < SIZE; j++) {
       const input = document.createElement('input');
       input.type = 'text';
       input.maxLength = 1;
-      input.className = 'sudoku-cell';
       input.dataset.row = i;
       input.dataset.col = j;
+      const inBlockRow = Math.floor(i / 3);
+      const inBlockCol = Math.floor(j / 3);
+      if ((inBlockRow + inBlockCol) % 2 === 1) {
+        input.className = 'sudoku-cell block-shaded';
+      } else {
+        input.className = 'sudoku-cell';
+      }
       input.addEventListener('input', (e) => {
         const val = e.target.value.replace(/[^1-9]/g, '');
         e.target.value = val;
@@ -147,9 +155,8 @@ function createBoardElement() {
           validateCellInput(e);
         }
       });
-      rowDiv.appendChild(input);
+      boardDiv.appendChild(input);
     }
-    boardDiv.appendChild(rowDiv);
   }
 }
 
